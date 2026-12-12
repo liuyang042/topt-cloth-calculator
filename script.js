@@ -102,11 +102,11 @@ function setResult(type, msg) {
 let suggestMatches = [];   // 当前候选列表
 let activeIndex = -1;      // 键盘高亮索引
 
-clothNoInput.addEventListener('input', () => {
+clothNoInput.addEventListener('input', (e) => {
   // 输入自动转大写，避免大小写带来的匹配困扰
   const pos = clothNoInput.selectionStart;
   clothNoInput.value = clothNoInput.value.toUpperCase();
-  try { clothNoInput.setSelectionRange(pos, pos); } catch (e) {}
+  try { clothNoInput.setSelectionRange(pos, pos); } catch (err) {}
 
   // 布号一旦被用户改动，上一布号的米长/重量换算结果即失效，先清空
   clearCalcOutputs(false);
@@ -122,18 +122,24 @@ clothNoInput.addEventListener('input', () => {
     return;
   }
 
-  // 优先「8位精确匹配」——保持原有逻辑：命中即直接显示并计算
+  // 优先「8位精确匹配」——命中即直接确认
   const exact = clothData.find(it => it.clothNo.toUpperCase() === keyword);
   if (keyword.length === 8 && exact) {
-    hideSuggest();
-    clothValidEl.textContent = '\u2713 已匹配';
-    clothValidEl.className = 'field__hint is-ok';
-    queryCFValue(exact.clothNo);
+    confirmCloth(exact.clothNo);
     return;
   }
 
   // 否则做「模糊匹配」：输入是布号的子串即命中（不区分大小写）
   const matches = clothData.filter(it => it.clothNo.toUpperCase().includes(keyword));
+
+  // 模糊结果只剩唯一一条时直接自动确认，省去再选一次
+  // 删除输入时不触发，避免用户回删修正时被打断
+  const isDeleting = !!e.inputType && e.inputType.indexOf('delete') === 0;
+  if (matches.length === 1 && !isDeleting) {
+    confirmCloth(matches[0].clothNo);
+    return;
+  }
+
   renderSuggest(matches, keyword);
 
   if (matches.length > 0) {
@@ -148,6 +154,16 @@ clothNoInput.addEventListener('input', () => {
     toggleCopyCf(false);
   }
 });
+
+// 确认布号：回填完整布号、标记已匹配、带出 C/F，并把光标送到米长输入框
+function confirmCloth(clothNo) {
+  clothNoInput.value = clothNo;
+  hideSuggest();
+  clothValidEl.textContent = '\u2713 已匹配';
+  clothValidEl.className = 'field__hint is-ok';
+  queryCFValue(clothNo);
+  if (document.activeElement === clothNoInput) lengthInput.focus();
+}
 
 function renderSuggest(matches, keyword) {
   suggestMatches = matches;
