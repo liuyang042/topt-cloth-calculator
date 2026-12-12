@@ -155,14 +155,25 @@ clothNoInput.addEventListener('input', (e) => {
   }
 });
 
-// 确认布号：回填完整布号、标记已匹配、带出 C/F，并把光标送到米长输入框
+// 确认布号：回填完整布号、标记已匹配并带出 C/F。
+// 自动确认时焦点留在布号框，避免打断用户正在进行的输入；
+// 用户按 Enter / ↓ 或直接点米长即可继续。
 function confirmCloth(clothNo) {
   clothNoInput.value = clothNo;
   hideSuggest();
   clothValidEl.textContent = '\u2713 已匹配';
   clothValidEl.className = 'field__hint is-ok';
   queryCFValue(clothNo);
-  if (document.activeElement === clothNoInput) lengthInput.focus();
+  pulseConfirm(clothNoInput);
+}
+
+// 布号确认成功的一次轻微绿色脉冲反馈
+function pulseConfirm(el) {
+  if (!el) return;
+  el.classList.remove('is-confirm');
+  void el.offsetWidth;
+  el.classList.add('is-confirm');
+  setTimeout(() => el.classList.remove('is-confirm'), 600);
 }
 
 function renderSuggest(matches, keyword) {
@@ -217,7 +228,14 @@ function hideSuggest() {
 
 // 键盘操作：↑↓ 选择、Enter 确认、Esc 关闭
 clothNoInput.addEventListener('keydown', (e) => {
-  if (suggestBox.classList.contains('hidden')) return;
+  if (suggestBox.classList.contains('hidden')) {
+    // 布号已确认时，Enter / ↓ 直接进入米长，不必依赖自动跳转
+    if ((e.key === 'Enter' || e.key === 'ArrowDown') && clothValidEl.classList.contains('is-ok')) {
+      e.preventDefault();
+      lengthInput.focus();
+    }
+    return;
+  }
   const max = suggestMatches.length - 1;
   if (e.key === 'ArrowDown') { e.preventDefault(); activeIndex = Math.min(activeIndex + 1, max); highlightActive(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); activeIndex = Math.max(activeIndex - 1, 0); highlightActive(); }
