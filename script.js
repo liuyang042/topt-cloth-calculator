@@ -323,27 +323,56 @@ function queryCFValue(clothNo) {
   }
 }
 
+// ==================== 数值格式化（整数 + 千分位） ====================
+// 展示层：四舍五入为整数并加千分位逗号
+function formatInt(value) {
+  const n = Math.round(Number(value));
+  if (isNaN(n)) return '';
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+// 数据层：去掉千分位逗号 / 全角逗号 / 空格后再解析为数字
+function parseNum(str) {
+  if (str === '' || str == null) return NaN;
+  return parseFloat(String(str).replace(/[,，\s]/g, ''));
+}
+
 // ==================== 计算逻辑 ====================
 lengthInput.addEventListener('input', () => { calculate('length'); updateFieldClearButtons(); });
 weightInput.addEventListener('input', () => { calculate('weight'); updateFieldClearButtons(); });
+// 聚焦时去掉千分位方便编辑，失焦时重新格式化为千分位
+lengthInput.addEventListener('focus', () => stripFormatOnFocus(lengthInput));
+weightInput.addEventListener('focus', () => stripFormatOnFocus(weightInput));
+lengthInput.addEventListener('blur', () => formatFieldOnBlur(lengthInput));
+weightInput.addEventListener('blur', () => formatFieldOnBlur(weightInput));
+
+function stripFormatOnFocus(el) {
+  if (!el.value.includes(',') && !el.value.includes('，')) return;
+  const n = parseNum(el.value);
+  if (!isNaN(n)) el.value = String(n);
+}
+function formatFieldOnBlur(el) {
+  const n = parseNum(el.value);
+  if (!isNaN(n) && n > 0) el.value = formatInt(n);
+  else updateFieldClearButtons();
+}
 
 function calculate(type) {
   const clothNo = clothNoInput.value.trim();
   const cf = parseFloat(cfValueEl.textContent);
-  const length = parseFloat(lengthInput.value) || 0;
-  const weight = parseFloat(weightInput.value) || 0;
+  const length = parseNum(lengthInput.value) || 0;
+  const weight = parseNum(weightInput.value) || 0;
 
   if (!clothNo || clothNo.length !== 8) { setResult('warn', '请先输入完整布号'); return; }
   if (isNaN(cf) || cf <= 0) { setResult('error', '该布号C/F值无效'); return; }
 
   if (type === 'length' && length > 0) {
     const calcWeight = Math.round(length / cf);
-    weightInput.value = calcWeight;
-    setResult('success', '计算完成：' + length + 'M ÷ ' + cf + ' = ' + calcWeight + 'KG');
+    weightInput.value = formatInt(calcWeight);
+    setResult('success', '计算完成：' + formatInt(length) + 'M ÷ ' + cf + ' = ' + formatInt(calcWeight) + 'KG');
   } else if (type === 'weight' && weight > 0) {
     const calcLength = Math.round(weight * cf);
-    lengthInput.value = calcLength;
-    setResult('success', '计算完成：' + weight + 'KG × ' + cf + ' = ' + calcLength + 'M');
+    lengthInput.value = formatInt(calcLength);
+    setResult('success', '计算完成：' + formatInt(weight) + 'KG × ' + cf + ' = ' + formatInt(calcLength) + 'M');
   } else if (length === 0 && weight === 0) {
     setResult('');
   }
