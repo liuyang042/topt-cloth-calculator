@@ -5,14 +5,7 @@ const copyCfBtn = document.getElementById('copyCfBtn');
 const lengthInput = document.getElementById('length');
 const weightInput = document.getElementById('weight');
 const resultEl = document.getElementById('result');
-const configToggle = document.getElementById('configToggle');
-const configPanel = document.getElementById('configPanel');
-const configIcon = document.getElementById('configIcon');
-const clothCountEl = document.getElementById('clothCount');
 const clothValidEl = document.getElementById('clothValid');
-const clothList = document.getElementById('clothList');
-const configSearch = document.getElementById('configSearch');
-const configEmpty = document.getElementById('configEmpty');
 const suggestBox = document.getElementById('suggestBox');   // 模糊查询下拉容器
 const recentWrap = document.getElementById('recentWrap');
 const recentChips = document.getElementById('recentChips');
@@ -71,18 +64,6 @@ function loadClothData() {
   } catch (e) { /* 数据异常时回退默认 */ }
   return DEFAULT_CLOTH_DATA.slice();
 }
-function saveClothData() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clothData)); } catch (e) {}
-}
-function resetToDefault() {
-  if (confirm('确定恢复为出厂默认配置吗？本地的删除与修改将被清除。')) {
-    clothData = DEFAULT_CLOTH_DATA.slice();
-    saveClothData();
-    renderClothList();
-    toast('已恢复默认配置', 'info');
-  }
-}
-
 // ==================== Toast 通知（替代阻塞式 alert）====================
 function toast(msg, type) {
   type = type || 'info';
@@ -116,14 +97,6 @@ function setResult(type, msg) {
   resultEl.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#' + icon + '"></use></svg><span></span>';
   resultEl.querySelector('span').textContent = msg;
 }
-
-// ==================== 配置面板折叠/展开 ====================
-configToggle.addEventListener('click', () => {
-  const hidden = configPanel.classList.toggle('hidden');
-  configIcon.classList.toggle('is-open');
-  configToggle.setAttribute('aria-expanded', String(!hidden));
-  updateClothCount();
-});
 
 // ==================== 布号模糊查询 ====================
 let suggestMatches = [];   // 当前候选列表
@@ -390,49 +363,6 @@ function clearField(id) {
   document.getElementById(id).focus();
 }
 
-// ==================== 配置表管理 ====================
-function deleteCloth(index) {
-  const target = clothData[index];
-  if (!target) return;
-  if (confirm('确定删除布号【' + target.clothNo + '】吗？')) {
-    clothData.splice(index, 1);
-    saveClothData();
-    renderClothList();
-    // 先记录被删布号再比对，避免 splice 后索引错位漏判
-    if (clothNoInput.value.trim().toUpperCase() === target.clothNo.toUpperCase()) {
-      cfValueEl.textContent = '未查询到';
-      toggleCopyCf(false);
-    }
-    toast('已删除布号 ' + target.clothNo, 'info');
-  }
-}
-
-function renderClothList() {
-  const kw = (configSearch.value || '').trim().toUpperCase();
-  clothList.innerHTML = '';
-  let shown = 0;
-  clothData.forEach((item, index) => {
-    if (kw && !item.clothNo.toUpperCase().includes(kw)) return;
-    shown++;
-    const row = document.createElement('tr');
-    row.className = 'config-row';
-    row.innerHTML =
-      '<td class="cell">' + item.clothNo + '</td>' +
-      '<td class="cell cell--num">' + item.cf + '</td>' +
-      '<td class="cell cell--action">' +
-        '<button type="button" onclick="deleteCloth(' + index + ')" class="icon-btn" ' +
-          'title="删除 ' + item.clothNo + '" aria-label="删除 ' + item.clothNo + '">' +
-          '<svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>' +
-        '</button>' +
-      '</td>';
-    clothList.appendChild(row);
-  });
-  configEmpty.classList.toggle('hidden', shown !== 0);
-  updateClothCount();
-}
-
-function updateClothCount() { clothCountEl.textContent = clothData.length; }
-
 // ==================== 清空输入 ====================
 function clearAllData() {
   clothNoInput.value = '';
@@ -448,7 +378,6 @@ function clearAllData() {
 
 // ==================== 页面初始化 ====================
 window.onload = function () {
-  renderClothList();
   renderRecent();
   updateFieldClearButtons();
 };

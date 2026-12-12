@@ -1921,55 +1921,6 @@
       <div id="result" class="result hidden" role="status" aria-live="polite"></div>
     </div>
 
-    <!-- 配置表管理 -->
-    <div class="config">
-      <button id="configToggle" type="button" class="config__toggle"
-              aria-expanded="false" aria-controls="configPanel">
-        <span class="config__label">
-          <span class="config__ico">
-            <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
-          </span>
-          布号配置管理
-        </span>
-        <svg class="icon config__chev" id="configIcon" aria-hidden="true"><use href="#i-chevron"></use></svg>
-      </button>
-
-      <div id="configPanel" class="config__panel hidden">
-        <!-- 配置列表 -->
-        <div class="config-card config-card--list">
-          <div class="config-card__head">
-            <h3 class="config-title">
-              <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
-              已配置布号
-              <span class="count" id="clothCount">0</span>
-            </h3>
-            <button type="button" class="link-btn" onclick="resetToDefault()">
-              <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>恢复默认
-            </button>
-          </div>
-          <div class="field__box" style="margin-bottom:10px">
-            <svg class="icon field__icon field__icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>
-            <input type="text" id="configSearch" class="input input--sm input--search"
-                   placeholder="搜索布号…" autocomplete="off"
-                   oninput="renderClothList()" aria-label="搜索已配置布号">
-          </div>
-          <div class="table-wrap">
-            <table class="config-table">
-              <thead>
-                <tr>
-                  <th>布号</th>
-                  <th>C/F 值</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody id="clothList"></tbody>
-            </table>
-            <div id="configEmpty" class="empty hidden">没有匹配的布号</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <footer class="app-footer">
       <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
       数据仅保存在本机浏览器 · 支持离线使用
