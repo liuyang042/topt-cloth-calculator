@@ -102,7 +102,7 @@ function setResult(type, msg) {
 let suggestMatches = [];   // 当前候选列表
 let activeIndex = -1;      // 键盘高亮索引
 
-clothNoInput.addEventListener('input', (e) => {
+clothNoInput.addEventListener('input', () => {
   // 输入自动转大写，避免大小写带来的匹配困扰
   const pos = clothNoInput.selectionStart;
   clothNoInput.value = clothNoInput.value.toUpperCase();
@@ -122,24 +122,19 @@ clothNoInput.addEventListener('input', (e) => {
     return;
   }
 
-  // 优先「8位精确匹配」——命中即直接确认
+  // 优先「8位精确匹配」——命中即直接显示，无需再从下拉选择
   const exact = clothData.find(it => it.clothNo.toUpperCase() === keyword);
   if (keyword.length === 8 && exact) {
-    confirmCloth(exact.clothNo);
+    hideSuggest();
+    clothValidEl.textContent = '\u2713 已匹配';
+    clothValidEl.className = 'field__hint is-ok';
+    queryCFValue(exact.clothNo);
     return;
   }
 
   // 否则做「模糊匹配」：输入是布号的子串即命中（不区分大小写）
+  // 结果统一交给用户在下拉中确认，不自动选定
   const matches = clothData.filter(it => it.clothNo.toUpperCase().includes(keyword));
-
-  // 模糊结果只剩唯一一条时直接自动确认，省去再选一次
-  // 删除输入时不触发，避免用户回删修正时被打断
-  const isDeleting = !!e.inputType && e.inputType.indexOf('delete') === 0;
-  if (matches.length === 1 && !isDeleting) {
-    confirmCloth(matches[0].clothNo);
-    return;
-  }
-
   renderSuggest(matches, keyword);
 
   if (matches.length > 0) {
@@ -154,27 +149,6 @@ clothNoInput.addEventListener('input', (e) => {
     toggleCopyCf(false);
   }
 });
-
-// 确认布号：回填完整布号、标记已匹配并带出 C/F。
-// 自动确认时焦点留在布号框，避免打断用户正在进行的输入；
-// 用户按 Enter / ↓ 或直接点米长即可继续。
-function confirmCloth(clothNo) {
-  clothNoInput.value = clothNo;
-  hideSuggest();
-  clothValidEl.textContent = '\u2713 已匹配';
-  clothValidEl.className = 'field__hint is-ok';
-  queryCFValue(clothNo);
-  pulseConfirm(clothNoInput);
-}
-
-// 布号确认成功的一次轻微绿色脉冲反馈
-function pulseConfirm(el) {
-  if (!el) return;
-  el.classList.remove('is-confirm');
-  void el.offsetWidth;
-  el.classList.add('is-confirm');
-  setTimeout(() => el.classList.remove('is-confirm'), 600);
-}
 
 function renderSuggest(matches, keyword) {
   suggestMatches = matches;
@@ -228,14 +202,7 @@ function hideSuggest() {
 
 // 键盘操作：↑↓ 选择、Enter 确认、Esc 关闭
 clothNoInput.addEventListener('keydown', (e) => {
-  if (suggestBox.classList.contains('hidden')) {
-    // 布号已确认时，Enter / ↓ 直接进入米长，不必依赖自动跳转
-    if ((e.key === 'Enter' || e.key === 'ArrowDown') && clothValidEl.classList.contains('is-ok')) {
-      e.preventDefault();
-      lengthInput.focus();
-    }
-    return;
-  }
+  if (suggestBox.classList.contains('hidden')) return;
   const max = suggestMatches.length - 1;
   if (e.key === 'ArrowDown') { e.preventDefault(); activeIndex = Math.min(activeIndex + 1, max); highlightActive(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); activeIndex = Math.max(activeIndex - 1, 0); highlightActive(); }
