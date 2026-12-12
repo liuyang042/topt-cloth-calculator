@@ -10,8 +10,6 @@ const configPanel = document.getElementById('configPanel');
 const configIcon = document.getElementById('configIcon');
 const clothCountEl = document.getElementById('clothCount');
 const clothValidEl = document.getElementById('clothValid');
-const newClothNo = document.getElementById('newClothNo');
-const newCF = document.getElementById('newCF');
 const clothList = document.getElementById('clothList');
 const configSearch = document.getElementById('configSearch');
 const configEmpty = document.getElementById('configEmpty');
@@ -77,7 +75,7 @@ function saveClothData() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clothData)); } catch (e) {}
 }
 function resetToDefault() {
-  if (confirm('确定恢复为出厂默认配置吗？你新增的布号将被清除。')) {
+  if (confirm('确定恢复为出厂默认配置吗？本地的删除与修改将被清除。')) {
     clothData = DEFAULT_CLOTH_DATA.slice();
     saveClothData();
     renderClothList();
@@ -91,10 +89,12 @@ function toast(msg, type) {
   const wrap = document.getElementById('toastWrap');
   const el = document.createElement('div');
   el.className = 'toast ' + type;
-  const icon = type === 'success' ? 'fa-check-circle'
-             : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
-  el.innerHTML = '<i class="fa ' + icon + '"></i><span></span>';
-  el.querySelector('span').textContent = msg;
+  const icon = type === 'success' ? 'i-check'
+             : type === 'error' ? 'i-x' : 'i-info';
+  el.innerHTML = '<span class="toast__icon"><svg class="icon" aria-hidden="true">'
+               + '<use href="#' + icon + '"></use></svg></span>'
+               + '<span class="toast__msg"></span>';
+  el.querySelector('.toast__msg').textContent = msg;
   wrap.appendChild(el);
   setTimeout(() => {
     el.style.transition = 'opacity .25s, transform .25s';
@@ -105,22 +105,22 @@ function toast(msg, type) {
 
 // ==================== 结果横幅（替代纯文本提示）====================
 function setResult(type, msg) {
-  if (!type) { resultEl.className = 'hidden'; resultEl.innerHTML = ''; return; }
+  if (!type) { resultEl.className = 'result hidden'; resultEl.innerHTML = ''; return; }
   const map = {
-    success: ['bg-green-50 text-green-700', 'fa-check-circle'],
-    warn:    ['bg-amber-50 text-amber-700',   'fa-exclamation-triangle'],
-    error:   ['bg-red-50 text-red-700',        'fa-times-circle']
+    success: ['result--success', 'i-check'],
+    warn:    ['result--warn',    'i-alert'],
+    error:   ['result--error',   'i-x']
   };
   const [cls, icon] = map[type] || map.success;
-  resultEl.className = 'flex items-center gap-2 mt-2 px-4 py-3 rounded-lg text-sm font-medium ' + cls;
-  resultEl.innerHTML = '<i class="fa ' + icon + '"></i><span></span>';
+  resultEl.className = 'result ' + cls;
+  resultEl.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#' + icon + '"></use></svg><span></span>';
   resultEl.querySelector('span').textContent = msg;
 }
 
 // ==================== 配置面板折叠/展开 ====================
 configToggle.addEventListener('click', () => {
   const hidden = configPanel.classList.toggle('hidden');
-  configIcon.classList.toggle('rotate-180');
+  configIcon.classList.toggle('is-open');
   configToggle.setAttribute('aria-expanded', String(!hidden));
   updateClothCount();
 });
@@ -134,6 +134,9 @@ clothNoInput.addEventListener('input', () => {
   const pos = clothNoInput.selectionStart;
   clothNoInput.value = clothNoInput.value.toUpperCase();
   try { clothNoInput.setSelectionRange(pos, pos); } catch (e) {}
+
+  // 布号一旦被用户改动，上一布号的米长/重量换算结果即失效，先清空
+  clearCalcOutputs(false);
 
   const keyword = clothNoInput.value.trim();
 
@@ -151,7 +154,7 @@ clothNoInput.addEventListener('input', () => {
   if (keyword.length === 8 && exact) {
     hideSuggest();
     clothValidEl.textContent = '\u2713 已匹配';
-    clothValidEl.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-sm text-green-500';
+    clothValidEl.className = 'field__hint is-ok';
     queryCFValue(exact.clothNo);
     return;
   }
@@ -162,12 +165,12 @@ clothNoInput.addEventListener('input', () => {
 
   if (matches.length > 0) {
     clothValidEl.textContent = matches.length + ' 条匹配';
-    clothValidEl.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-sm text-blue-500';
+    clothValidEl.className = 'field__hint is-info';
     cfValueEl.textContent = '请从下拉中选择';
     toggleCopyCf(false);
   } else {
     clothValidEl.textContent = '未匹配到';
-    clothValidEl.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-sm text-red-500';
+    clothValidEl.className = 'field__hint is-bad';
     cfValueEl.textContent = '未查询到';
     toggleCopyCf(false);
   }
@@ -181,17 +184,17 @@ function renderSuggest(matches, keyword) {
   const limit = 50;
   matches.slice(0, limit).forEach((it, i) => {
     const div = document.createElement('div');
-    div.className = 'suggest-item px-4 py-2 cursor-pointer flex items-center justify-between';
+    div.className = 'suggest__item';
     div.dataset.index = i;
     div.setAttribute('role', 'option');
     div.innerHTML = '<span>' + highlight(it.clothNo, keyword) + '</span>'
-                  + '<span class="text-xs text-gray-400">C/F ' + it.cf + '</span>';
+                  + '<span class="suggest__cf">C/F ' + it.cf + '</span>';
     div.addEventListener('mousedown', (e) => { e.preventDefault(); chooseSuggestion(i); });
     suggestBox.appendChild(div);
   });
   if (matches.length > limit) {
     const more = document.createElement('div');
-    more.className = 'px-4 py-1 text-xs text-gray-400 text-center';
+    more.className = 'suggest__more';
     more.textContent = '还有 ' + (matches.length - limit) + ' 条，请继续输入缩小范围';
     suggestBox.appendChild(more);
   }
@@ -201,7 +204,7 @@ function renderSuggest(matches, keyword) {
 function highlight(text, keyword) {
   const idx = text.toUpperCase().indexOf(keyword.toUpperCase());
   if (idx === -1) return text;
-  return text.slice(0, idx) + '<b class="text-primary font-bold">'
+  return text.slice(0, idx) + '<b class="hl">'
        + text.slice(idx, idx + keyword.length) + '</b>' + text.slice(idx + keyword.length);
 }
 
@@ -210,7 +213,7 @@ function chooseSuggestion(i) {
   if (!it) return;
   clothNoInput.value = it.clothNo;
   clothValidEl.textContent = '\u2713 已匹配';
-  clothValidEl.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-sm text-green-500';
+  clothValidEl.className = 'field__hint is-ok';
   hideSuggest();
   queryCFValue(it.clothNo);
   lengthInput.focus();   // 选完布号自动跳到米长，加速录入流转
@@ -235,8 +238,8 @@ clothNoInput.addEventListener('keydown', (e) => {
   } else if (e.key === 'Escape') { hideSuggest(); }
 });
 function highlightActive() {
-  const items = suggestBox.querySelectorAll('.suggest-item');
-  items.forEach((el, i) => el.classList.toggle('bg-blue-50', i === activeIndex));
+  const items = suggestBox.querySelectorAll('.suggest__item');
+  items.forEach((el, i) => el.classList.toggle('is-active', i === activeIndex));
 }
 
 // 点击输入框以外区域收起下拉
@@ -246,9 +249,8 @@ document.addEventListener('click', (e) => {
 
 // ==================== C/F 复制按钮 ====================
 function toggleCopyCf(show) {
-  copyCfBtn.className = show
-    ? 'flex items-center gap-1 text-xs text-gray-400 hover:text-primary'
-    : 'hidden';
+  copyCfBtn.classList.toggle('hidden', !show);
+  cfValueEl.classList.toggle('is-empty', !show);
 }
 function copyCF() {
   const v = cfValueEl.textContent;
@@ -292,7 +294,7 @@ function renderRecent() {
   recentList.forEach(no => {
     const chip = document.createElement('span');
     chip.className = 'chip';
-    chip.innerHTML = '<i class="fa fa-bolt"></i>';
+    chip.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>';
     chip.appendChild(document.createTextNode(no));
     chip.addEventListener('click', () => chooseRecent(no));
     recentChips.appendChild(chip);
@@ -301,7 +303,7 @@ function renderRecent() {
 function chooseRecent(no) {
   clothNoInput.value = no;
   clothValidEl.textContent = '\u2713 已匹配';
-  clothValidEl.className = 'absolute right-3 top-1/2 -translate-y-1/2 text-sm text-green-500';
+  clothValidEl.className = 'field__hint is-ok';
   hideSuggest();
   queryCFValue(no);
   lengthInput.focus();
@@ -310,20 +312,41 @@ function clearRecent() {
   recentList = []; saveRecent(); renderRecent();
 }
 
+// ==================== 切换布号时清空换算输出 ====================
+function clearCalcOutputs(notify) {
+  const hadValue = lengthInput.value !== '' || weightInput.value !== ''
+                || !resultEl.classList.contains('hidden');
+  lengthInput.value = '';
+  weightInput.value = '';
+  setResult('');
+  updateFieldClearButtons();
+  if (notify && hadValue) {
+    flashField(lengthInput);
+    flashField(weightInput);
+    toast('已切换布号，上次计算结果已清空', 'info');
+  }
+}
+function flashField(el) {
+  if (!el) return;
+  el.classList.remove('is-flash');
+  void el.offsetWidth; // 触发重排以重启动画
+  el.classList.add('is-flash');
+  setTimeout(() => el.classList.remove('is-flash'), 650);
+}
+
 // ==================== 查询C/F值 ====================
 function queryCFValue(clothNo) {
   const found = clothData.find(item => item.clothNo.toUpperCase() === clothNo.toUpperCase());
   if (found) {
+    // 切换布号后，上一布号的米长/重量结果不再适用，清空并提示
+    clearCalcOutputs(true);
     cfValueEl.textContent = found.cf;
     toggleCopyCf(true);
     addRecent(clothNo);
-    setResult('');
-    if (lengthInput.value) calculate('length');
-    else if (weightInput.value) calculate('weight');
   } else {
     cfValueEl.textContent = '未查询到';
     toggleCopyCf(false);
-    setResult('warn', '该布号未配置，请先添加配置');
+    setResult('warn', '该布号未在配置中');
   }
 }
 
@@ -368,22 +391,6 @@ function clearField(id) {
 }
 
 // ==================== 配置表管理 ====================
-function addCloth() {
-  const clothNo = newClothNo.value.trim().toUpperCase();
-  const cf = newCF.value.trim();
-  if (clothNo.length !== 8) { toast('请输入8位布号', 'error'); return; }
-  if (!cf || isNaN(parseFloat(cf)) || parseFloat(cf) <= 0) { toast('请输入有效的C/F值', 'error'); return; }
-  if (clothData.some(item => item.clothNo.toUpperCase() === clothNo)) {
-    toast('该布号已存在（不区分大小写）', 'error'); return;
-  }
-  clothData.push({ clothNo, cf: parseFloat(cf) });
-  saveClothData();
-  renderClothList();
-  newClothNo.value = '';
-  newCF.value = '';
-  toast('已添加布号 ' + clothNo, 'success');
-}
-
 function deleteCloth(index) {
   const target = clothData[index];
   if (!target) return;
@@ -408,13 +415,14 @@ function renderClothList() {
     if (kw && !item.clothNo.toUpperCase().includes(kw)) return;
     shown++;
     const row = document.createElement('tr');
-    row.className = 'border-b border-gray-100 hover:bg-gray-50';
+    row.className = 'config-row';
     row.innerHTML =
-      '<td class="px-3 py-2">' + item.clothNo + '</td>' +
-      '<td class="px-3 py-2">' + item.cf + '</td>' +
-      '<td class="px-3 py-2 text-center">' +
-        '<button onclick="deleteCloth(' + index + ')" class="text-red-500 hover:text-red-700">' +
-          '<i class="fa fa-trash"></i>' +
+      '<td class="cell">' + item.clothNo + '</td>' +
+      '<td class="cell cell--num">' + item.cf + '</td>' +
+      '<td class="cell cell--action">' +
+        '<button type="button" onclick="deleteCloth(' + index + ')" class="icon-btn" ' +
+          'title="删除 ' + item.clothNo + '" aria-label="删除 ' + item.clothNo + '">' +
+          '<svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>' +
         '</button>' +
       '</td>';
     clothList.appendChild(row);
@@ -433,7 +441,7 @@ function clearAllData() {
   cfValueEl.textContent = '未查询到';
   toggleCopyCf(false);
   setResult('');
-  clothValidEl.className = 'hidden';
+  clothValidEl.className = 'field__hint hidden';
   hideSuggest();
   updateFieldClearButtons();
 }

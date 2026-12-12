@@ -48,6 +48,7 @@
       --shadow-soft: 0 18px 40px -26px rgba(15, 42, 104, .45);
 
       --ease: cubic-bezier(.22, .8, .24, 1);
+      --flash-ring: rgba(30, 68, 153, .16);
       --font: "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC",
               "Microsoft YaHei UI", "Microsoft YaHei", system-ui,
               -apple-system, "Segoe UI", sans-serif;
@@ -503,6 +504,8 @@
         0 0 0 4px rgba(30, 68, 153, .10),
         0 16px 28px -22px rgba(15, 42, 104, .55);
     }
+    /* 切换布号清空输出时的高亮脉冲 */
+    .input.is-flash { animation: flashClear .6s var(--ease); }
     .input--icon { padding-left: 46px; }
     .input--cloth { padding-right: 104px; }
     .input--clear { padding-right: 46px; }
@@ -868,6 +871,14 @@
       font-size: 10px;
       font-weight: 800;
     }
+    .config-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .config-card__head .config-title { margin: 0; }
 
     .stack > * + * { margin-top: 8px; }
     .input--sm {
@@ -1285,6 +1296,11 @@
       from { transform: translate3d(0, 0, 0) scale(1); }
       to   { transform: translate3d(26px, 20px, 0) scale(1.07); }
     }
+    @keyframes flashClear {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.015); box-shadow: 0 0 0 4px var(--flash-ring); }
+      100% { transform: scale(1); }
+    }
 
     /* ---------- 响应式 ---------- */
     /* 桌面双栏 */
@@ -1314,7 +1330,7 @@
       .calc-col + .calc-col { margin-top: 0; }
       .config__toggle { padding: 16px 30px; }
       .config__panel {
-        grid-template-columns: 300px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         align-items: start;
         padding: 0 30px 26px;
       }
@@ -1350,6 +1366,7 @@
       --muted: #94a2bb;
       --line: rgba(255, 255, 255, .10);
       --line-strong: rgba(255, 255, 255, .18);
+      --flash-ring: rgba(150, 185, 255, .32);
       --shadow-card:
         0 50px 100px -44px rgba(0, 0, 0, .80),
         0 18px 40px -28px rgba(0, 0, 0, .55),
@@ -1918,33 +1935,18 @@
       </button>
 
       <div id="configPanel" class="config__panel hidden">
-        <!-- 新增布号 -->
-        <div class="config-card">
-          <h3 class="config-title">
-            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>新增布号配置
-          </h3>
-          <div class="stack">
-            <input type="text" id="newClothNo" class="input input--sm" maxlength="8"
-                   placeholder="8 位布号" autocomplete="off" autocapitalize="characters"
-                   spellcheck="false" aria-label="新布号">
-            <input type="number" id="newCF" class="input input--sm" step="any" inputmode="decimal"
-                   placeholder="C/F 值（例如 2.86523）" aria-label="新布号的 C/F 值">
-            <button type="button" class="btn-primary" onclick="addCloth()">
-              <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>添加配置
-            </button>
-            <button type="button" class="btn-reset" onclick="resetToDefault()">
-              <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>恢复默认配置
+        <!-- 配置列表 -->
+        <div class="config-card config-card--list">
+          <div class="config-card__head">
+            <h3 class="config-title">
+              <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
+              已配置布号
+              <span class="count" id="clothCount">0</span>
+            </h3>
+            <button type="button" class="link-btn" onclick="resetToDefault()">
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>恢复默认
             </button>
           </div>
-        </div>
-
-        <!-- 配置列表 -->
-        <div class="config-card">
-          <h3 class="config-title">
-            <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg>
-            已配置布号
-            <span class="count" id="clothCount">0</span>
-          </h3>
           <div class="field__box" style="margin-bottom:10px">
             <svg class="icon field__icon field__icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>
             <input type="text" id="configSearch" class="input input--sm input--search"
