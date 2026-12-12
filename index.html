@@ -67,11 +67,11 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       background:
-        radial-gradient(1100px 620px at 12% -12%, #dbe6fb 0%, rgba(219, 230, 251, 0) 62%),
-        radial-gradient(900px 560px at 102% -4%, #d3f0e2 0%, rgba(211, 240, 226, 0) 58%),
-        radial-gradient(900px 700px at 50% 118%, #e3e9f9 0%, rgba(227, 233, 249, 0) 62%),
-        radial-gradient(1500px 1000px at 50% 42%, rgba(30, 68, 153, 0) 52%, rgba(30, 68, 153, .05) 100%),
-        #eef2f9;
+        radial-gradient(1100px 640px at 8% -14%, #d8e5fb 0%, rgba(216, 229, 251, 0) 60%),
+        radial-gradient(900px 560px at 104% -6%, #d1eee2 0%, rgba(209, 238, 226, 0) 58%),
+        radial-gradient(1000px 760px at 50% 118%, #e4eaf8 0%, rgba(228, 234, 248, 0) 64%),
+        radial-gradient(1500px 1000px at 50% 42%, rgba(30, 68, 153, 0) 54%, rgba(30, 68, 153, .06) 100%),
+        #f0f4fb;
       background-attachment: fixed;
       overflow-x: hidden;
     }
@@ -106,9 +106,9 @@
       animation-delay: -9s;
     }
     .blob--gold {
-      width: 320px; height: 320px;
-      left: 22%; bottom: -150px;
-      background: radial-gradient(circle at 50% 50%, rgba(198, 168, 96, .32), transparent 66%);
+      width: 340px; height: 340px;
+      left: 20%; bottom: -160px;
+      background: radial-gradient(circle at 50% 50%, rgba(206, 178, 120, .24), transparent 68%);
       animation-delay: -16s;
     }
     /* 卡片背后的主色光晕，让玻璃真正“透”出颜色 */
@@ -126,10 +126,10 @@
     .halo {
       position: absolute;
       inset: 0;
-      background: repeating-radial-gradient(circle at 84% -8%,
-        rgba(22, 58, 139, .07) 0 1px, transparent 1px 46px);
-      -webkit-mask-image: radial-gradient(circle at 84% -8%, #000 0%, transparent 60%);
-      mask-image: radial-gradient(circle at 84% -8%, #000 0%, transparent 60%);
+      background: radial-gradient(circle at 84% -8%,
+        rgba(22, 58, 139, .10) 0 1.4px, transparent 1.6px) 0 0 / 26px 26px;
+      -webkit-mask-image: radial-gradient(circle at 84% -8%, #000 0%, transparent 58%);
+      mask-image: radial-gradient(circle at 84% -8%, #000 0%, transparent 58%);
     }
 
     /* ---------- 通用图标 ---------- */
@@ -149,20 +149,22 @@
     .app {
       position: relative;
       isolation: isolate;
-      width: min(480px, 100%);
+      width: min(488px, 100%);
       border-radius: var(--radius-xl);
       overflow: hidden;
       background:
-        linear-gradient(155deg,
-          rgba(255, 255, 255, .84) 0%,
-          rgba(255, 255, 255, .62) 46%,
-          rgba(255, 255, 255, .48) 100%);
+        linear-gradient(158deg,
+          rgba(255, 255, 255, .93) 0%,
+          rgba(255, 255, 255, .74) 46%,
+          rgba(252, 254, 255, .68) 100%);
       border: 1px solid rgba(255, 255, 255, .92);
       box-shadow:
-        var(--shadow-card),
-        0 0 0 1px rgba(15, 42, 104, .05),
-        inset 0 1px 0 rgba(255, 255, 255, .95),
-        inset 0 0 0 1px rgba(255, 255, 255, .18);
+        0 64px 120px -52px rgba(15, 42, 104, .50),
+        0 22px 46px -32px rgba(15, 42, 104, .38),
+        0 2px 6px rgba(15, 42, 104, .04),
+        0 0 0 1px rgba(15, 42, 104, .045),
+        inset 0 1px 0 rgba(255, 255, 255, 1),
+        inset 0 -28px 60px -42px rgba(30, 68, 153, .14);
       -webkit-backdrop-filter: blur(34px) saturate(190%);
       backdrop-filter: blur(34px) saturate(190%);
       animation: rise .62s var(--ease) both;
@@ -187,19 +189,17 @@
       padding: 1px;
       border-radius: inherit;
       pointer-events: none;
-      background: conic-gradient(from 150deg,
-        rgba(255, 255, 255, .95),
-        rgba(126, 176, 255, .55) 18%,
-        rgba(255, 255, 255, .20) 34%,
-        rgba(126, 235, 196, .50) 52%,
-        rgba(255, 255, 255, .95) 66%,
-        rgba(255, 219, 158, .45) 82%,
-        rgba(255, 255, 255, .95));
+      background: linear-gradient(140deg,
+        rgba(255, 255, 255, .98),
+        rgba(126, 176, 255, .38) 20%,
+        rgba(255, 255, 255, .14) 44%,
+        rgba(126, 235, 196, .34) 68%,
+        rgba(255, 255, 255, .96));
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       mask-composite: exclude;
-      opacity: .8;
+      opacity: .6;
     }
     /* 随鼠标移动的玻璃反光 */
     .app-sheen {
@@ -225,12 +225,12 @@
     /* ---------- 头部 ---------- */
     .hero {
       position: relative;
-      padding: 24px 22px 20px;
+      padding: 26px 22px 20px;
       border-bottom: 1px solid var(--line);
       background:
-        radial-gradient(150% 130% at 0% 0%, rgba(30, 68, 153, .20), transparent 58%),
-        radial-gradient(130% 130% at 100% 0%, rgba(18, 129, 90, .17), transparent 58%),
-        linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0));
+        radial-gradient(120% 120% at 0% 0%, rgba(30, 68, 153, .15), transparent 62%),
+        radial-gradient(120% 120% at 100% 0%, rgba(18, 129, 90, .10), transparent 64%),
+        linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0));
       overflow: hidden;
     }
     .hero::before {
@@ -246,8 +246,8 @@
         rgba(18, 129, 90, .38),
         rgba(206, 174, 102, .30),
         rgba(30, 68, 153, .40));
-      filter: blur(46px);
-      opacity: .55;
+      filter: blur(52px);
+      opacity: .38;
       pointer-events: none;
     }
     .hero::after {
@@ -278,9 +278,9 @@
       place-items: center;
       padding: 6px;
       border-radius: 22px;
-      background: #fff;
+      background: linear-gradient(152deg, #ffffff, #eef3ff);
       box-shadow:
-        0 18px 34px -20px rgba(15, 42, 104, .5),
+        0 20px 36px -22px rgba(15, 42, 104, .55),
         0 0 0 1px rgba(17, 35, 68, .06),
         inset 0 1px 0 #fff;
     }
@@ -292,7 +292,10 @@
     }
     .brand-text { min-width: 0; }
     .eyebrow {
-      margin: 0 0 5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 6px;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: .2em;
@@ -300,13 +303,23 @@
       color: rgba(22, 58, 139, .72);
       white-space: nowrap;
     }
+    .eyebrow::before {
+      content: "";
+      width: 16px; height: 2px;
+      flex: 0 0 auto;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--navy), var(--green-bright));
+    }
     .brand-title {
       margin: 0;
-      font-size: 25px;
-      line-height: 1.12;
+      font-size: 26px;
+      line-height: 1.1;
       font-weight: 800;
-      letter-spacing: -.02em;
-      color: var(--ink);
+      letter-spacing: -.025em;
+      background: linear-gradient(132deg, #10254f 0%, #1e4499 58%, #12815a 128%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
     .brand-sub {
       margin: 6px 0 0;
@@ -385,6 +398,36 @@
     }
     .calc-col + .calc-col { margin-top: 16px; }
     .calc-col > * { margin-top: 0 !important; }
+
+    /* 米长 ↔ 重量：视觉连接标记（纯装饰） */
+    .swap-or {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: -4px 0;
+    }
+    .swap-or__line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(17, 35, 68, .18));
+    }
+    .swap-or__line:last-child {
+      background: linear-gradient(90deg, rgba(17, 35, 68, .18), transparent);
+    }
+    .swap-or__badge {
+      width: 32px; height: 32px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 1);
+      background: rgba(255, 255, 255, .82);
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 12px 22px -14px rgba(15, 42, 104, .7);
+      color: var(--navy);
+    }
+    .swap-or__badge .icon { width: 16px; height: 16px; }
 
     .field + .field { margin-top: 14px; }
     .field__head {
@@ -485,6 +528,7 @@
       font-size: 16px;
       font-weight: 600;
       letter-spacing: .01em;
+      font-variant-numeric: tabular-nums;
       color: var(--ink);
       appearance: none;
       -webkit-appearance: none;
@@ -507,7 +551,7 @@
     /* 切换布号清空输出时的高亮脉冲 */
     .input.is-flash { animation: flashClear .6s var(--ease); }
     .input--icon { padding-left: 46px; }
-    .input--cloth { padding-right: 104px; }
+    .input--cloth { padding-right: 104px; letter-spacing: .09em; font-weight: 700; }
     .input--clear { padding-right: 46px; }
     .input[type="number"] { -moz-appearance: textfield; }
     .input[type="number"]::-webkit-outer-spin-button,
@@ -666,19 +710,31 @@
       letter-spacing: .02em;
     }
     .cf__panel {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 13px 14px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, .95);
+      gap: 14px;
+      padding: 15px 16px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .96);
       background:
-        linear-gradient(120deg, rgba(30, 68, 153, .15), rgba(18, 129, 90, .13));
+        radial-gradient(120% 170% at 100% 0%, rgba(18, 129, 90, .12), transparent 56%),
+        linear-gradient(135deg, rgba(30, 68, 153, .17), rgba(255, 255, 255, .60) 58%, rgba(18, 129, 90, .10));
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, .9),
-        inset 0 -1px 0 rgba(255, 255, 255, .35),
-        0 18px 36px -26px rgba(15, 42, 104, .62);
+        inset 0 1px 0 rgba(255, 255, 255, .95),
+        inset 0 -1px 0 rgba(255, 255, 255, .40),
+        0 22px 44px -30px rgba(15, 42, 104, .60);
     }
+    .cf__panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(112deg, transparent 40%, rgba(255, 255, 255, .55) 50%, transparent 60%);
+      opacity: .38;
+    }
+    .cf__panel > * { position: relative; z-index: 1; }
     .cf__tag {
       width: 44px; height: 44px;
       flex: 0 0 auto;
@@ -698,11 +754,14 @@
     .cf__value {
       flex: 1;
       min-width: 0;
-      font-size: 26px;
+      font-size: 30px;
       font-weight: 800;
-      letter-spacing: -.02em;
-      line-height: 1.15;
-      color: var(--navy-deep);
+      letter-spacing: -.03em;
+      line-height: 1.1;
+      background: linear-gradient(134deg, #0f2a68 0%, #1e4499 58%, #0c6b42 128%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
@@ -711,6 +770,9 @@
       font-weight: 600;
       letter-spacing: 0;
       color: #64718a;
+      background: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
     }
     .cf__copy {
       display: inline-flex;
@@ -1400,8 +1462,8 @@
         radial-gradient(circle at 68% 64%, rgba(18, 136, 100, .34), transparent 66%);
     }
     html[data-theme="dark"] .halo {
-      background: repeating-radial-gradient(circle at 84% -8%,
-        rgba(150, 190, 255, .07) 0 1px, transparent 1px 46px);
+      background: radial-gradient(circle at 84% -8%,
+        rgba(150, 190, 255, .12) 0 1.4px, transparent 1.6px) 0 0 / 26px 26px;
     }
     html[data-theme="dark"] .app {
       background:
@@ -1451,6 +1513,12 @@
         inset 0 1px 0 #fff;
     }
     html[data-theme="dark"] .eyebrow { color: rgba(157, 185, 255, .82); }
+    html[data-theme="dark"] .brand-title {
+      background: linear-gradient(132deg, #f4f8ff 0%, #b9d0ff 58%, #8ce8c1 128%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
     html[data-theme="dark"] .pill {
       background: rgba(255, 255, 255, .06);
       border-color: rgba(255, 255, 255, .12);
@@ -1562,8 +1630,19 @@
         0 8px 18px -14px rgba(0, 0, 0, .8);
       color: #b7ccff;
     }
-    html[data-theme="dark"] .cf__value { color: #eef4ff; }
-    html[data-theme="dark"] .cf__value.is-empty { color: var(--muted); }
+    html[data-theme="dark"] .cf__value {
+      background: linear-gradient(134deg, #eef4ff 0%, #b9d0ff 58%, #8ce8c1 128%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    html[data-theme="dark"] .cf__value.is-empty {
+      color: var(--muted);
+      background: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+    }
+    html[data-theme="dark"] .cf__panel::after { opacity: .16; }
     html[data-theme="dark"] .cf__copy {
       background: rgba(255, 255, 255, .08);
       border-color: rgba(255, 255, 255, .15);
@@ -1703,12 +1782,30 @@
     html[data-theme="dark"] .table-wrap::-webkit-scrollbar-thumb {
       background: rgba(255, 255, 255, .22);
     }
+    html[data-theme="dark"] .swap-or__line {
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .18));
+    }
+    html[data-theme="dark"] .swap-or__line:last-child {
+      background: linear-gradient(90deg, rgba(255, 255, 255, .18), transparent);
+    }
+    html[data-theme="dark"] .swap-or__badge {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, .12),
+        0 10px 20px -14px rgba(0, 0, 0, .8);
+      color: #a9c3ff;
+    }
     html[data-theme="dark"] button:focus-visible,
     html[data-theme="dark"] input:focus-visible {
       outline-color: rgba(150, 185, 255, .7);
     }
 
     /* ---------- 降级与偏好 ---------- */
+    @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+      .brand-title { color: var(--ink); background: none; }
+      .cf__value { color: var(--navy-deep); background: none; }
+    }
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .app { background: rgba(255, 255, 255, .96); }
       .suggest, .toast { background: #fff; }
@@ -1739,6 +1836,10 @@
     <symbol id="i-weight" viewBox="0 0 24 24">
       <path d="M6.8 9h10.4l1.6 9.2a2 2 0 0 1-2 2.3H7.2a2 2 0 0 1-2-2.3L6.8 9Z"/>
       <path d="M9.2 9a2.8 2.8 0 1 1 5.6 0"/>
+    </symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24">
+      <path d="M8 4v15M8 19l-3.2-3.2M8 19l3.2-3.2"/>
+      <path d="M16 20V5M16 5l-3.2 3.2M16 5l3.2 3.2"/>
     </symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24">
       <path d="M4 6h5M13 6h7M4 12h9M17 12h3M4 18h3M11 18h9"/>
@@ -1896,6 +1997,15 @@
             <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
           </button>
         </div>
+      </div>
+
+      <!-- 米长 ↔ 重量 连接标记 -->
+      <div class="swap-or" aria-hidden="true">
+        <span class="swap-or__line"></span>
+        <span class="swap-or__badge">
+          <svg class="icon" aria-hidden="true"><use href="#i-swap"></use></svg>
+        </span>
+        <span class="swap-or__line"></span>
       </div>
 
       <!-- 重量输入 -->
