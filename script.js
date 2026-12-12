@@ -376,6 +376,30 @@ function clearAllData() {
   updateFieldClearButtons();
 }
 
+// ==================== 深色 / 浅色模式切换 ====================
+const themeToggle = document.getElementById('themeToggle');
+const themeColorMeta = document.getElementById('themeColorMeta');
+const THEME_KEY = 'topt_theme_v1';
+function isDarkTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+function applyTheme(isDark) {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  if (themeToggle) themeToggle.setAttribute('aria-pressed', String(isDark));
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute('content', isDark ? '#070c17' : '#eef2f8');
+  }
+}
+if (themeToggle) {
+  // 初始化：同步按钮状态与浏览器主题色（head 内联脚本已恢复持久化主题）
+  applyTheme(isDarkTheme());
+  themeToggle.addEventListener('click', () => {
+    const next = !isDarkTheme();
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (e) {}
+  });
+}
+
 // ==================== 页面初始化 ====================
 window.onload = function () {
   renderRecent();

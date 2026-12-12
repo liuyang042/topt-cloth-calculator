@@ -1306,7 +1306,7 @@
     /* 桌面双栏 */
     @media (min-width: 1024px) {
       body { padding: 36px 24px; }
-      .app { width: min(940px, 100%); border-radius: 34px; }
+      .app { width: min(560px, 100%); border-radius: 34px; }
       .hero {
         display: flex;
         align-items: center;
@@ -1323,9 +1323,9 @@
       }
       .app-body {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         gap: 18px 24px;
-        padding: 24px 30px 26px;
+        padding: 24px 30px 28px;
       }
       .calc-col + .calc-col { margin-top: 0; }
       .config__toggle { padding: 16px 30px; }
@@ -1820,7 +1820,6 @@
       <div class="hero-meta">
         <span class="pill">作者 刘洋</span>
         <span class="pill">部门 CPO</span>
-        <span class="pill pill--live"><span class="dot"></span>本地运行</span>
         <button id="themeToggle" type="button" class="theme-toggle"
                 aria-label="切换深色模式" aria-pressed="false" title="切换深色模式">
           <svg class="icon theme-toggle__sun" aria-hidden="true"><use href="#i-sun"></use></svg>
@@ -1920,11 +1919,6 @@
       <!-- 计算结果提示 -->
       <div id="result" class="result hidden" role="status" aria-live="polite"></div>
     </div>
-
-    <footer class="app-footer">
-      <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
-      数据仅保存在本机浏览器 · 支持离线使用
-    </footer>
   </main>
 
   <script src="script.js"></script>
