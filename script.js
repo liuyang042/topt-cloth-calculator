@@ -417,7 +417,7 @@ function applyTheme(isDark) {
   document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
   if (themeToggle) themeToggle.setAttribute('aria-pressed', String(isDark));
   if (themeColorMeta) {
-    themeColorMeta.setAttribute('content', isDark ? '#070c17' : '#eef2f8');
+    themeColorMeta.setAttribute('content', isDark ? '#060e15' : '#edf6f8');
   }
 }
 if (themeToggle) {
