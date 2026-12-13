@@ -363,20 +363,11 @@
       background: rgba(234, 249, 242, .72);
       border-color: rgba(31, 156, 106, .20);
     }
-    .pill--aqua {
-      color: var(--aqua-deep);
-      background: rgba(230, 247, 248, .82);
-      border-color: rgba(133, 206, 209, .48);
-    }
     .dot {
       width: 6px; height: 6px;
       border-radius: 50%;
       background: #1f9c6a;
       box-shadow: 0 0 0 3px rgba(31, 156, 106, .16);
-    }
-    .dot--aqua {
-      background: var(--aqua);
-      box-shadow: 0 0 0 3px rgba(133, 206, 209, .28);
     }
 
     /* ---------- 主题切换 ---------- */
@@ -1429,10 +1420,6 @@
       .brand-sub { font-size: 10.5px; }
       .eyebrow { font-size: 8.5px; letter-spacing: .16em; }
       .hero-meta { gap: 6px; margin-top: 12px; }
-      .pill { padding: 4px 8px; font-size: 10px; gap: 5px; }
-      .pill__code { display: none; }
-      .theme-toggle { width: 30px; height: 30px; }
-      .theme-toggle .icon { width: 14px; height: 14px; }
       .app-body { padding: 16px; }
       .cf__value { font-size: 21px; }
       .config__toggle { padding: 14px 16px; }
@@ -1556,11 +1543,6 @@
       color: #7fe3bb;
       background: rgba(31, 156, 106, .16);
       border-color: rgba(95, 214, 168, .28);
-    }
-    html[data-theme="dark"] .pill--aqua {
-      color: #bff0f1;
-      background: rgba(133, 206, 209, .12);
-      border-color: rgba(133, 206, 209, .30);
     }
     html[data-theme="dark"] .dot {
       background: #5fd6a8;
@@ -1957,9 +1939,6 @@
       <div class="hero-meta">
         <span class="pill">作者 刘洋</span>
         <span class="pill">部门 CPO</span>
-        <span class="pill pill--aqua">
-          <span class="dot dot--aqua"></span>Aqua Splash<span class="pill__code"> · 14-4812</span>
-        </span>
         <button id="themeToggle" type="button" class="theme-toggle"
                 aria-label="切换深色模式" aria-pressed="false" title="切换深色模式">
           <svg class="icon theme-toggle__sun" aria-hidden="true"><use href="#i-sun"></use></svg>
