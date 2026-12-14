@@ -134,45 +134,54 @@ kbd{padding:0 5px;border:1px solid var(--line);border-radius:5px;font-size:11px}
 @media(prefers-reduced-transparency:reduce){:root{--card:#fff}html[data-theme="dark"]{--card:#123338}}
 
 /* ==========================================================
-   3D 立体层次增强
-   只增加景深 / 光影 / 微立体，配色与全部交互、计算逻辑不变
+   3D 立体质感（纯静态，不随鼠标移动 / 不倾斜）
+   通过"顶面高光 + 侧面厚度 + 底部落影"做出凸起玻璃板，
+   输入框改为内凹凹槽，按钮做出实体键程。
+   配色、尺寸、布局与全部交互逻辑完全不变。
    ========================================================== */
-.app{position:relative;transform-origin:50% 42%;transform:perspective(1400px) rotateX(calc(var(--rx,0)*1deg)) rotateY(calc(var(--ry,0)*1deg))}
-.app.is-3d{will-change:transform}
-/* 悬浮投影：随视角左右/前后偏移，制造"离开纸面"的悬浮感 */
-.app::after{content:"";position:absolute;left:7%;right:7%;bottom:-20px;height:26px;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(10,50,40,.3),rgba(10,50,40,0) 72%);filter:blur(7px);opacity:.6;transform:translate(calc(var(--tx,0)*-22px),calc(var(--ty,0)*-6px))}
-html[data-theme="dark"] .app::after{background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),rgba(0,0,0,0) 72%)}
-/* 卡片投影方向随视角变化，强化体积感 */
-.app .hero,.app .app-body{box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px rgba(255,255,255,.45),calc(var(--tx,0)*-16px) calc(8px + var(--ty,0)*-12px) 28px rgba(10,50,40,.12),0 24px 52px rgba(10,50,40,.12)}
-/* 跟随指针滑动的玻璃高光 */
-.app-sheen{display:block;position:absolute;inset:-6px;z-index:6;border-radius:34px;pointer-events:none;mix-blend-mode:screen;opacity:calc(var(--gl,0)*.6);transition:opacity .45s ease;background:radial-gradient(46% 52% at var(--gx,50%) var(--gy,20%),rgba(255,255,255,.9),rgba(255,255,255,.28) 52%,rgba(255,255,255,0) 78%)}
-html[data-theme="dark"] .app-sheen{opacity:calc(var(--gl,0)*.3);mix-blend-mode:soft-light}
-/* 品牌徽章：局部 3D 微翻转 */
-.hero__top{perspective:560px}
-.brand-badge{transition:transform .5s cubic-bezier(.22,.61,.36,1),box-shadow .5s}
-.brand-badge:hover{transform:rotateY(-14deg) rotateX(9deg);box-shadow:10px 16px 32px rgba(10,60,48,.26)}
-/* 输入框：悬停浮起，聚焦再抬升 */
-.input{transition:box-shadow .22s ease,transform .22s ease}
-.input:hover{transform:translateY(-1px);box-shadow:var(--shadow),0 0 0 1px var(--line),0 12px 24px rgba(10,50,40,.1)}
-.input:focus{transform:translateY(-1px);box-shadow:0 0 0 3px var(--blue-soft),0 0 0 1px var(--blue) inset,0 12px 26px rgba(10,50,40,.16)}
-/* C/F 面板：立体铭牌 */
-.cf__panel{transition:transform .3s ease,box-shadow .3s ease;box-shadow:inset 4px 0 0 var(--blue),inset 0 0 0 1px var(--line),0 10px 22px rgba(10,50,40,.1)}
-.cf__panel:hover{transform:translateY(-2px)}
-.cf__value{text-shadow:0 1px 0 rgba(255,255,255,.45)}
-html[data-theme="dark"] .cf__value{text-shadow:none}
-/* 互换标记：随视角轻微转动 */
-.swap-or__badge{transition:transform .3s ease;box-shadow:var(--shadow),0 8px 18px rgba(10,50,40,.12);transform:rotate(calc(var(--ry,0)*22deg))}
-/* 按钮：抬升 / 按下的实体键程 */
-.pill,.chip,.theme-toggle,.link-btn,.cf__copy,.result__copy,.toast__action,.btn-primary,.btn-reset,.dialog__btn{transition:transform .18s cubic-bezier(.22,.61,.36,1),box-shadow .22s ease,background .18s ease,color .18s ease}
-.pill:hover,.chip:hover,.theme-toggle:hover,.link-btn:hover,.cf__copy:hover,.result__copy:hover,.toast__action:hover,.btn-primary:hover,.btn-reset:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px rgba(255,255,255,.45),0 4px 10px rgba(10,50,40,.1),0 14px 26px rgba(10,50,40,.16)}
-.pill:active,.chip:active,.theme-toggle:active,.link-btn:active,.cf__copy:active,.result__copy:active,.toast__action:active,.btn-primary:active,.btn-reset:active,.dialog__btn:active{transform:translateY(1px) scale(.985);box-shadow:inset 0 2px 6px rgba(10,50,40,.22)}
-/* 触屏 / 低性能设备：保持原有平面观感，零额外开销 */
-@media(hover:none),(pointer:coarse){.app{transform:none}.app::after{display:none}.app-sheen{display:none}}
-/* 系统要求减弱动效时全部关闭 */
-@media(prefers-reduced-motion:reduce){
-  .app,.app::after,.app-sheen,.input,.input:hover,.input:focus,.brand-badge,.swap-or__badge,.cf__panel,.pill,.chip,.theme-toggle,.link-btn,.cf__copy,.result__copy,.toast__action,.btn-primary,.btn-reset,.dialog__btn{transform:none!important;transition:none!important;animation:none!important}
-  .app-sheen{display:none}
+:root{
+  --d-hi:rgba(255,255,255,.95);   /* 顶面高光 */
+  --d-lo:rgba(9,58,52,.14);       /* 内收暗面 */
+  --d-edge:rgba(255,255,255,.75); /* 板材侧面亮边 */
+  --d-edge2:rgba(9,58,52,.10);    /* 板材侧面暗边 */
+  --d-drop:rgba(10,50,40,.17);    /* 落影 */
+  --d-sink:linear-gradient(180deg,rgba(9,58,52,.10),rgba(255,255,255,0) 58%);
+  --d-dome:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.25) 52%,rgba(255,255,255,0));
 }
+html[data-theme="dark"]{
+  --d-hi:rgba(255,255,255,.13);
+  --d-lo:rgba(0,0,0,.45);
+  --d-edge:rgba(255,255,255,.08);
+  --d-edge2:rgba(0,0,0,.45);
+  --d-drop:rgba(0,0,0,.5);
+  --d-sink:linear-gradient(180deg,rgba(0,0,0,.4),rgba(255,255,255,0) 62%);
+  --d-dome:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0));
+}
+/* 整机悬浮：静态地面投影 */
+.app{position:relative}
+.app::after{content:"";position:absolute;left:7%;right:7%;bottom:-24px;height:26px;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,var(--d-drop),transparent 72%);filter:blur(6px);opacity:.85}
+/* 主卡片：凸起玻璃板 = 顶面高光 + 右下内收 + 板材厚度 + 双层落影 */
+.app .hero,.app .app-body{box-shadow:inset 0 1px 0 var(--d-hi),inset 0 0 0 1px rgba(255,255,255,.55),inset -4px -6px 14px -10px rgba(9,58,52,.30),0 5px 0 -1px rgba(255,255,255,.95),0 10px 0 -4px rgba(133,206,209,.62),0 15px 0 -8px rgba(9,58,52,.12),0 22px 32px -14px var(--d-drop),0 46px 78px -30px var(--d-drop)}
+html[data-theme="dark"] .app .hero,html[data-theme="dark"] .app .app-body{box-shadow:inset 0 1px 0 var(--d-hi),inset 0 0 0 1px rgba(255,255,255,.10),inset -4px -6px 14px -10px rgba(0,0,0,.6),0 3px 0 -1px rgba(255,255,255,.10),0 9px 0 -5px rgba(0,0,0,.5),0 16px 26px -14px var(--d-drop),0 40px 72px -28px var(--d-drop)}
+/* 输入框：内凹凹槽（顶部投影 + 底部亮边 + 外侧亮唇） */
+.input{background-image:var(--d-sink);box-shadow:inset 0 3px 7px -2px rgba(9,58,52,.22),inset 0 -2px 0 var(--d-hi),0 2px 0 rgba(255,255,255,.9),0 0 0 1px var(--line)}
+.input:focus{box-shadow:0 0 0 3px var(--blue-soft),0 0 0 1px var(--blue) inset,inset 0 3px 7px -2px rgba(9,58,52,.16),inset 0 -2px 0 var(--d-hi)}
+/* 胶囊按钮 / 标签：实体键帽（顶部受光 + 侧面厚度） */
+.pill,.chip,.theme-toggle,.link-btn,.cf__copy,.result__copy,.toast__action{background-image:var(--d-dome);box-shadow:inset 0 1px 0 var(--d-hi),inset 0 -2px 3px -2px rgba(9,58,52,.20),0 3px 0 -1px var(--d-edge2),0 8px 14px -8px var(--d-drop)}
+.pill:active,.chip:active,.theme-toggle:active,.link-btn:active,.cf__copy:active,.result__copy:active,.toast__action:active,.btn-reset:active,.dialog__btn:active{transform:translateY(2px);box-shadow:inset 0 2px 5px -1px rgba(9,58,52,.30),0 1px 0 -1px var(--d-edge2)}
+/* C/F 面板：带厚度的立体铭牌 */
+.cf__panel{box-shadow:inset 4px 0 0 var(--blue),inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px var(--line),inset 0 -12px 18px -14px rgba(9,58,52,.28),0 3px 0 -1px var(--d-edge),0 10px 18px -10px var(--d-drop)}
+/* 品牌徽章：立体徽章 */
+.brand-badge{box-shadow:inset 0 2px 0 rgba(255,255,255,1),0 3px 0 -1px var(--d-edge),0 9px 0 -5px var(--d-edge2),0 16px 26px -12px var(--d-drop),0 5px 10px -4px rgba(10,60,48,.22)}
+/* 互换标记：小立体旋钮 */
+.swap-or__badge{box-shadow:inset 0 1px 0 var(--d-hi),inset 0 -2px 3px -2px rgba(9,58,52,.18),0 3px 0 -1px var(--d-edge2),0 9px 14px -8px var(--d-drop)}
+/* 标题带：被上方卡片压出的投影 + 内凹凹槽 */
+.panel-title{box-shadow:inset 0 9px 14px -12px rgba(9,58,52,.45),inset 0 2px 6px -4px rgba(9,58,52,.30),inset 0 -1px 0 rgba(255,255,255,.6)}
+/* 结果条 / Toast / 下拉 / 弹窗：统一立体投影 */
+.result{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -6px 10px -8px rgba(9,58,52,.22),0 2px 0 -1px var(--d-edge2)}
+.toast{box-shadow:inset 0 1px 0 var(--d-hi),0 3px 0 -1px var(--d-edge2),0 20px 36px -12px var(--d-drop)}
+.suggest{box-shadow:inset 0 1px 0 var(--d-hi),0 3px 0 -1px var(--d-edge2),0 26px 50px -14px rgba(10,50,40,.42)}
+.dialog{box-shadow:inset 0 1px 0 var(--d-hi),0 4px 0 -2px var(--d-edge2),0 30px 70px -20px rgba(10,50,40,.45)}
 </style>
 </head>
 
