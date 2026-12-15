@@ -12,8 +12,9 @@
     // 在样式生效前恢复主题，避免深色模式刷新时闪白
     (function () {
       try {
-        if (localStorage.getItem('topt_theme_v1') === 'dark') {
-          document.documentElement.setAttribute('data-theme', 'dark');
+        var t = localStorage.getItem('topt_theme_v1');
+        if (t === 'dark' || t === 'gray') {
+          document.documentElement.setAttribute('data-theme', t);
         }
       } catch (e) {}
     })();
@@ -182,6 +183,30 @@ html[data-theme="dark"] .app .hero,html[data-theme="dark"] .app .app-body{box-sh
 .toast{box-shadow:inset 0 1px 0 var(--d-hi),0 3px 0 -1px var(--d-edge2),0 20px 36px -12px var(--d-drop)}
 .suggest{box-shadow:inset 0 1px 0 var(--d-hi),0 3px 0 -1px var(--d-edge2),0 26px 50px -14px rgba(10,50,40,.42)}
 .dialog{box-shadow:inset 0 1px 0 var(--d-hi),0 4px 0 -2px var(--d-edge2),0 30px 70px -20px rgba(10,50,40,.45)}
+
+/* ==== 极致灰 + 亮丽黄 · PANTONE 17-5104 / 13-0647 ==== */
+html[data-theme="gray"]{--aqua:#F5DF4D;--bg:#939597;--card:#f4f4f2;--solid:#e6e6e3;--field:#fff;--text:#161719;--sub:#232427;--muted:#55575a;--line:rgba(57,59,62,.2);--blue:#2b2c2f;--on-blue:#F5DF4D;--blue-soft:rgba(245,223,77,.8);--green:#1f5c36;--warn:#6e4d00;--fill:rgba(245,223,77,.38);--flash-ring:#F5DF4D;--d-drop:rgba(20,21,23,.3);--d-edge2:rgba(20,21,23,.22);color-scheme:light}
+html[data-theme="gray"] body::before{background:linear-gradient(115deg,transparent 0 70%,#F5DF4D 70% 79%,transparent 79% 81%,#F5DF4D 81% 82%,transparent 82%)}
+html[data-theme="gray"] body::after{background:radial-gradient(rgba(255,255,255,.22) 1.2px,transparent 1.6px) 0 0/16px 16px}
+html[data-theme="gray"] .app .hero,html[data-theme="gray"] .app .app-body{border-radius:18px;background:#f4f4f2;box-shadow:0 8px 0 -2px #393b3e,0 26px 40px -16px var(--d-drop)}
+html[data-theme="gray"] .app .hero{background:linear-gradient(112deg,#F5DF4D 0 72%,#939597 72%);padding-bottom:22px;border-bottom:8px solid #393b3e}
+html[data-theme="gray"] .hero::before,html[data-theme="gray"] .hero::after{display:none}
+html[data-theme="gray"] .brand-badge{background:#fff;border-color:#393b3e}
+html[data-theme="gray"] .panel-title{border-radius:18px 18px 0 0;background:#d9dad8;border-bottom:3px solid #939597;box-shadow:inset 8px 0 0 #F5DF4D}
+html[data-theme="gray"] .panel-title::before,html[data-theme="gray"] .config-title::before{background:#F5DF4D;box-shadow:0 0 0 2px #2b2c2f}
+html[data-theme="gray"] .input{border-radius:12px}
+html[data-theme="gray"] .cf__panel{border-radius:14px;background:#393b3e;box-shadow:inset 8px 0 0 #F5DF4D}
+html[data-theme="gray"] .cf__tag,html[data-theme="gray"] .cf__value{color:#F5DF4D}
+html[data-theme="gray"] .cf__value.is-empty{color:#d5d6d4}
+html[data-theme="gray"] .pill,html[data-theme="gray"] .theme-toggle{background-color:#fff}
+html[data-theme="gray"] .link-btn:hover,html[data-theme="gray"] .chip:hover,html[data-theme="gray"] .cf__copy:hover,html[data-theme="gray"] .result__copy:hover,html[data-theme="gray"] .theme-toggle:hover,html[data-theme="gray"] .toast__action:hover{background:#F5DF4D;color:#161719}
+html[data-theme="gray"] .btn-primary{background:#2b2c2f;color:#F5DF4D}
+html[data-theme="gray"] .config-table th{background:#3b3d40;color:#F5DF4D}
+/* 主题按钮图标显示"下一套主题" */
+.theme-toggle__palette{display:none}
+html[data-theme="dark"] .theme-toggle__sun{display:none}
+html[data-theme="dark"] .theme-toggle__palette,html[data-theme="gray"] .theme-toggle__sun{display:block}
+html[data-theme="gray"] .theme-toggle__moon{display:none}
 </style>
 </head>
 
@@ -247,6 +272,9 @@ html[data-theme="dark"] .app .hero,html[data-theme="dark"] .app .app-body{box-sh
     <symbol id="i-moon" viewBox="0 0 24 24">
       <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
     </symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8l6-2M12 13l9-3M12 18l7-3"/>
+    </symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24">
       <path d="M4 20h4L20 8a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/>
     </symbol>
@@ -288,6 +316,7 @@ html[data-theme="dark"] .app .hero,html[data-theme="dark"] .app .app-body{box-sh
         <span class="pill">部门 CPO</span>
         <button id="themeToggle" type="button" class="theme-toggle"
                 aria-label="切换深色模式" aria-pressed="false" title="切换深色模式">
+          <svg class="icon theme-toggle__palette" aria-hidden="true"><use href="#i-palette"></use></svg>
           <svg class="icon theme-toggle__sun" aria-hidden="true"><use href="#i-sun"></use></svg>
           <svg class="icon theme-toggle__moon" aria-hidden="true"><use href="#i-moon"></use></svg>
         </button>

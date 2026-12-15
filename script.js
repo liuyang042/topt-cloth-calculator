@@ -410,23 +410,34 @@ function clearAllData() {
 const themeToggle = document.getElementById('themeToggle');
 const themeColorMeta = document.getElementById('themeColorMeta');
 const THEME_KEY = 'topt_theme_v1';
-function isDarkTheme() {
-  return document.documentElement.getAttribute('data-theme') === 'dark';
+// 循环顺序：浅色 → 深色 → 极致灰·亮黄 → 浅色
+const THEMES = ['light', 'dark', 'gray'];
+const THEME_NAMES = { light: '浅色模式', dark: '深色模式', gray: '极致灰·亮黄' };
+const THEME_COLORS = { light: '#edf6f8', dark: '#060e15', gray: '#939597' };
+function currentTheme() {
+  const t = document.documentElement.getAttribute('data-theme');
+  return THEMES.includes(t) ? t : 'light';
 }
-function applyTheme(isDark) {
-  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  if (themeToggle) themeToggle.setAttribute('aria-pressed', String(isDark));
-  if (themeColorMeta) {
-    themeColorMeta.setAttribute('content', isDark ? '#060e15' : '#edf6f8');
+function nextTheme() {
+  return THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length];
+}
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  if (themeToggle) {
+    const tip = '切换到' + THEME_NAMES[nextTheme()];
+    themeToggle.title = tip;
+    themeToggle.setAttribute('aria-label', tip);
+    themeToggle.removeAttribute('aria-pressed');
   }
+  if (themeColorMeta) themeColorMeta.setAttribute('content', THEME_COLORS[theme]);
 }
 if (themeToggle) {
-  // 初始化：同步按钮状态与浏览器主题色（head 内联脚本已恢复持久化主题）
-  applyTheme(isDarkTheme());
+  // 初始化：同步按钮提示与浏览器主题色（head 内联脚本已恢复持久化主题）
+  applyTheme(currentTheme());
   themeToggle.addEventListener('click', () => {
-    const next = !isDarkTheme();
+    const next = nextTheme();
     applyTheme(next);
-    try { localStorage.setItem(THEME_KEY, next ? 'dark' : 'light'); } catch (e) {}
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
   });
 }
 
